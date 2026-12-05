@@ -165,12 +165,23 @@
         }
       } catch (e) {}
 
-      if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1')) {
+      if ('serviceWorker' in navigator) {
         window.addEventListener('load', function () {
-          navigator.serviceWorker.register('./sw.js', { updateViaCache: 'none' })
-            .then(function (reg) { if (reg && reg.update) reg.update().catch(function () {}); })
+          navigator.serviceWorker.getRegistrations()
+            .then(function (regs) {
+              regs.forEach(function (r) { r.unregister().catch(function () {}); });
+            })
             .catch(function () {});
         });
+      }
+      if ('caches' in window) {
+        try {
+          caches.keys().then(function (keys) {
+            keys.forEach(function (k) {
+              if (k && k.indexOf('muela-pwa-') === 0) caches.delete(k).catch(function () {});
+            });
+          }).catch(function () {});
+        } catch (e) {}
       }
     })();
   </script>
